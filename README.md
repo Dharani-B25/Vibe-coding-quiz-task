@@ -14,10 +14,7 @@ A responsive Flask and MySQL quiz app with learner accounts, timed multiple-choi
 From this project folder, create and activate a virtual environment in PowerShell:
 
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
+
 
 Set the MySQL connection settings in PowerShell first. These are read from environment variables; the database password is not stored in the source files:
 
