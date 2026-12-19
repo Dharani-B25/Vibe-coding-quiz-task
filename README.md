@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Quizly — Smart Quiz Application
 
 A responsive Flask and MySQL quiz app with learner accounts, timed multiple-choice quizzes, instant results, performance summaries, and an administrator quiz builder.
@@ -98,3 +99,6 @@ Learners can register, browse published quizzes, take a timed quiz, and review t
 - Try visiting `/admin/` as a learner and confirm access is denied.
 - Verify MySQL is running and database environment variables are set before launching Flask.
 
+=======
+# Vibe-coding-quiz-task
+>>>>>>> d1d7f999deaf97d6e9adcee200337d73445a8ed1
