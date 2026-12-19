@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Registered users{% endblock %}
+{% block content %}
+<div class="admin-breadcrumb"><a href="{{ url_for('admin.dashboard') }}">← Admin dashboard</a></div>
+<section class="page-hero compact-hero"><span class="eyebrow">COMMUNITY</span><h1>Registered learners</h1><p>People learning with Quizly.</p></section>
+<section class="content-panel">
+  {% if users %}<div class="table-responsive"><table class="table activity-table align-middle mb-0"><thead><tr><th>NAME</th><th>EMAIL</th><th>QUIZZES COMPLETED</th><th>JOINED</th></tr></thead><tbody>
+    {% for user in users %}<tr><td class="fw-semibold">{{ user.username }}</td><td>{{ user.email }}</td><td>{{ user.attempts }}</td><td>{{ user.created_at.strftime('%b %d, %Y') }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="text-muted mb-0">No learners have registered yet.</p>{% endif %}
+</section>
+{% endblock %}

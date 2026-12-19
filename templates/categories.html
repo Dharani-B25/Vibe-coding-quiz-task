@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Explore quizzes{% endblock %}
+{% block content %}
+<section class="page-hero compact-hero">
+  <span class="eyebrow">FIND YOUR NEXT CHALLENGE</span><h1>Explore quizzes</h1>
+  <p>Pick a subject, choose your difficulty, and see what you know.</p>
+</section>
+<div class="category-strip">
+  <a class="category-chip active" href="#all">All topics <span>{{ quizzes|length }}</span></a>
+  {% for category in categories %}<a class="category-chip" href="#category-{{ category.category_id }}">{{ category.category_name }} <span>{{ category.quiz_count }}</span></a>{% endfor %}
+</div>
+{% if quizzes %}
+<div id="all">
+{% for category in categories %}
+  {% set category_quizzes = quizzes|selectattr('category_id', 'equalto', category.category_id)|list %}
+  {% if category_quizzes %}
+  <section class="quiz-category-section" id="category-{{ category.category_id }}">
+    <div class="section-heading"><div><span class="eyebrow">SUBJECT</span><h2>{{ category.category_name }}</h2></div><span class="text-muted">{{ category_quizzes|length }} quiz{{ 'zes' if category_quizzes|length != 1 else '' }}</span></div>
+    <div class="quiz-card-grid">
+      {% for quiz in category_quizzes %}
+      <article class="quiz-card">
+        <div class="quiz-card-top"><span class="quiz-emoji">{{ ['✧','⌘','◈','✿'][loop.index0 % 4] }}</span><span class="difficulty {{ quiz.difficulty|lower }}">{{ quiz.difficulty }}</span></div>
+        <h3>{{ quiz.quiz_title }}</h3><p>{{ quiz.description or 'Take a quick quiz and see how you do.' }}</p>
+        <div class="quiz-meta"><span>▤ {{ quiz.total_questions }} questions</span><span>◷ {{ quiz.duration }} min</span></div>
+        <form method="post" action="{{ url_for('quiz.start_quiz', quiz_id=quiz.quiz_id) }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-primary w-100">Start quiz <span aria-hidden="true">→</span></button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state card-empty"><div class="empty-icon">✦</div><h3>New quizzes are on their way</h3><p>There aren't any published quizzes yet. Check back soon.</p></div>
+{% endif %}
+{% endblock %}

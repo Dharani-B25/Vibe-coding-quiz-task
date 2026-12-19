@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Quiz results{% endblock %}
+{% block content %}
+<div class="admin-breadcrumb"><a href="{{ url_for('admin.dashboard') }}">← Admin dashboard</a></div>
+<section class="page-hero compact-hero"><span class="eyebrow">PERFORMANCE</span><h1>Quiz results</h1><p>Latest 200 completed attempts across the platform.</p></section>
+<section class="content-panel">
+  {% if results %}<div class="table-responsive"><table class="table activity-table align-middle mb-0"><thead><tr><th>LEARNER</th><th>QUIZ</th><th>SCORE</th><th>TIME</th><th>COMPLETED</th><th></th></tr></thead><tbody>
+    {% for result in results %}<tr><td class="fw-semibold">{{ result.username }}</td><td>{{ result.quiz_title }}</td><td><span class="score-pill">{{ result.percentage|round|int }}%</span> <small class="text-muted">{{ result.score }}/{{ result.total_questions }}</small></td><td>{{ result.time_taken // 60 }}m {{ result.time_taken % 60 }}s</td><td>{{ result.attempted_at.strftime('%b %d, %Y %H:%M') }}</td><td><a href="{{ url_for('result.show_result', attempt_id=result.attempt_id) }}">Review</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="text-muted mb-0">No completed attempts yet.</p>{% endif %}
+</section>
+{% endblock %}

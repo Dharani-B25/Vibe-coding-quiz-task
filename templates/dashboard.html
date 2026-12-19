@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-grid">
+  <aside class="side-nav">
+    <div class="side-label">YOUR SPACE</div>
+    <a class="side-link active" href="{{ url_for('auth.dashboard') }}">◫ <span>Overview</span></a>
+    <a class="side-link" href="{{ url_for('quiz.categories') }}">⌕ <span>Explore quizzes</span></a>
+    <a class="side-link" href="{{ url_for('auth.history') }}">◷ <span>Quiz history</span></a>
+    <a class="side-link" href="{{ url_for('auth.profile') }}">◎ <span>My profile</span></a>
+  </aside>
+  <div class="dashboard-main">
+    <section class="welcome-banner">
+      <div><span class="eyebrow text-white-50">YOUR LEARNING SPACE</span>
+        <h1>Hey, {{ session.get('username') }} <span aria-hidden="true">✦</span></h1>
+        <p>Ready to learn something new today?</p>
+        <a class="btn btn-light text-primary fw-semibold mt-2" href="{{ url_for('quiz.categories') }}">Find your next quiz <span aria-hidden="true">→</span></a>
+      </div><div class="welcome-art" aria-hidden="true"><div class="art-ring"></div><span>✦</span></div>
+    </section>
+    <section class="stat-grid" aria-label="Your quiz statistics">
+      <article class="stat-card"><div class="stat-icon lavender">▤</div><div class="stat-label">Available quizzes</div><div class="stat-value">{{ available }}</div><div class="stat-note">Ready when you are</div></article>
+      <article class="stat-card"><div class="stat-icon mint">✓</div><div class="stat-label">Quizzes completed</div><div class="stat-value">{{ stats.completed }}</div><div class="stat-note">Every attempt counts</div></article>
+      <article class="stat-card"><div class="stat-icon peach">↗</div><div class="stat-label">Average score</div><div class="stat-value">{{ stats.average_score|round|int }}<small>%</small></div><div class="stat-note">Across all your quizzes</div></article>
+      <article class="stat-card"><div class="stat-icon yellow">★</div><div class="stat-label">Personal best</div><div class="stat-value">{{ stats.best_score|round|int }}<small>%</small></div><div class="stat-note">Your highest score yet</div></article>
+    </section>
+    {% if category_performance %}
+    <section class="content-panel performance-panel">
+      <div class="section-heading"><div><span class="eyebrow">HOW YOU'RE GROWING</span><h2>Performance by topic</h2></div><a class="text-link" href="{{ url_for('auth.history') }}">See history →</a></div>
+      <div class="performance-list">
+        {% for item in category_performance %}
+        <div class="performance-row">
+          <div class="performance-label"><strong>{{ item.category_name }}</strong><span>{{ item.attempts }} attempt{{ 's' if item.attempts != 1 else '' }} · best {{ item.best_score|round|int }}%</span></div>
+          <div class="performance-track" role="progressbar" aria-label="Average score for {{ item.category_name }}" aria-valuenow="{{ item.average_score|round|int }}" aria-valuemin="0" aria-valuemax="100">
+            <span style="width: {{ [item.average_score|float, 100]|min }}%"></span>
+          </div><strong class="performance-average">{{ item.average_score|round|int }}%</strong>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+    <section class="content-panel">
+      <div class="section-heading"><div><span class="eyebrow">KEEP THE MOMENTUM</span><h2>Recent activity</h2></div><a class="text-link" href="{{ url_for('auth.history') }}">View all →</a></div>
+      {% if recent %}
+      <div class="table-responsive"><table class="table activity-table align-middle mb-0">
+        <thead><tr><th>QUIZ</th><th>CATEGORY</th><th>SCORE</th><th>DATE</th></tr></thead>
+        <tbody>{% for attempt in recent %}<tr>
+          <td class="fw-semibold"><a href="{{ url_for('result.show_result', attempt_id=attempt.attempt_id) }}">{{ attempt.quiz_title }}</a></td>
+          <td><span class="category-pill">{{ attempt.category_name }}</span></td>
+          <td><span class="score-pill">{{ attempt.percentage|round|int }}%</span></td>
+          <td class="text-muted">{{ attempt.attempted_at.strftime('%b %d, %Y') if attempt.attempted_at else '—' }}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}
+        <div class="empty-state"><div class="empty-icon">✎</div><h3>Your story starts with one quiz</h3><p>Choose a topic and take your first quiz to see your progress here.</p><a class="btn btn-primary" href="{{ url_for('quiz.categories') }}">Explore quizzes</a></div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

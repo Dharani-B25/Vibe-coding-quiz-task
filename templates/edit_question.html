@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Edit question{% endblock %}
+{% block content %}
+<div class="admin-breadcrumb"><a href="{{ url_for('admin.edit_quiz', quiz_id=question.quiz_id) }}">← Back to quiz</a></div>
+<section class="form-page content-panel">
+  <span class="eyebrow">QUESTION EDITOR</span><h1>Edit question</h1>
+  <form method="post" class="mt-4">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label" for="question_text">Question text</label><textarea class="form-control mb-4" id="question_text" name="question_text" rows="3" maxlength="2000" required>{{ question.question_text }}</textarea>
+    {% for option in options %}
+    <label class="form-label" for="option_{{ loop.index }}">Option {{ loop.index }}</label><input class="form-control mb-3" id="option_{{ loop.index }}" name="option_{{ loop.index }}" value="{{ option.option_text }}" maxlength="500" required>
+    {% endfor %}
+    <label class="form-label" for="correct_option">Correct answer</label><select class="form-select mb-4" id="correct_option" name="correct_option">{% for option in options %}<option value="{{ loop.index }}" {% if option.is_correct %}selected{% endif %}>Option {{ loop.index }}</option>{% endfor %}</select>
+    <button class="btn btn-primary">Save question</button>
+    <a class="btn btn-outline-secondary ms-2" href="{{ url_for('admin.edit_quiz', quiz_id=question.quiz_id) }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

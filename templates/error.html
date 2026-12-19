@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · Something went wrong{% endblock %}
+{% block content %}
+<section class="empty-state error-page"><div class="error-code">{{ code }}</div><h1>Something got in the way</h1><p>{{ message }}</p><a class="btn btn-primary" href="{{ url_for('auth.dashboard') if session.get('user_id') else url_for('auth.login') }}">Back to safety</a></section>
+{% endblock %}

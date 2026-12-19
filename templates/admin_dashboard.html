@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Admin panel{% endblock %}
+{% block content %}
+<section class="page-hero compact-hero admin-hero"><span class="eyebrow">QUIZLY CONTROL ROOM</span><h1>Admin dashboard</h1><p>Manage your learning community and quiz library.</p></section>
+<div class="admin-stat-grid">
+  <div class="admin-stat"><span>REGISTERED LEARNERS</span><strong>{{ stats.users }}</strong></div>
+  <div class="admin-stat"><span>QUIZZES</span><strong>{{ stats.quizzes }}</strong></div>
+  <div class="admin-stat"><span>COMPLETED ATTEMPTS</span><strong>{{ stats.attempts }}</strong></div>
+</div>
+<div class="admin-columns">
+  <section class="content-panel admin-form-panel">
+    <div class="section-heading"><div><span class="eyebrow">ORGANIZE CONTENT</span><h2>Add category</h2></div></div>
+    <form method="post" action="{{ url_for('admin.add_category') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label" for="category_name">Category name</label>
+      <div class="input-group"><input class="form-control" id="category_name" name="category_name" maxlength="100" required><button class="btn btn-outline-primary">Add</button></div>
+    </form>
+    <div class="category-admin-list">{% for category in categories %}<span>{{ category.category_name }}</span>{% endfor %}</div>
+  </section>
+  <section class="content-panel admin-form-panel">
+    <div class="section-heading"><div><span class="eyebrow">BUILD A CHALLENGE</span><h2>Create a quiz</h2></div></div>
+    {% if categories %}
+    <form method="post" action="{{ url_for('admin.add_quiz') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label" for="quiz_title">Quiz title</label><input class="form-control mb-3" id="quiz_title" name="quiz_title" maxlength="160" required>
+      <label class="form-label" for="description">Description</label><textarea class="form-control mb-3" id="description" name="description" rows="2" maxlength="2000"></textarea>
+      <div class="row g-3">
+        <div class="col-sm-6"><label class="form-label" for="category_id">Category</label><select class="form-select" id="category_id" name="category_id" required>{% for category in categories %}<option value="{{ category.category_id }}">{{ category.category_name }}</option>{% endfor %}</select></div>
+        <div class="col-sm-3"><label class="form-label" for="difficulty">Level</label><select class="form-select" id="difficulty" name="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+        <div class="col-sm-3"><label class="form-label" for="duration">Minutes</label><input class="form-control" id="duration" name="duration" type="number" min="1" max="180" value="10" required></div>
+      </div>
+      <button class="btn btn-primary mt-4">Create draft quiz →</button>
+    </form>
+    {% else %}<p class="text-muted mb-0">Add a category before creating a quiz.</p>{% endif %}
+  </section>
+</div>
+<section class="content-panel mt-4">
+  <div class="section-heading"><div><span class="eyebrow">QUIZ LIBRARY</span><h2>Manage quizzes</h2></div><div class="admin-shortcuts"><a href="{{ url_for('admin.users') }}">Users</a><a href="{{ url_for('admin.results') }}">Results</a></div></div>
+  {% if quizzes %}
+  <div class="table-responsive"><table class="table activity-table align-middle mb-0">
+    <thead><tr><th>QUIZ</th><th>CATEGORY</th><th>LEVEL</th><th>QUESTIONS</th><th>STATUS</th><th></th></tr></thead>
+    <tbody>{% for quiz in quizzes %}<tr>
+      <td class="fw-semibold">{{ quiz.quiz_title }}</td><td>{{ quiz.category_name }}</td><td>{{ quiz.difficulty }}</td><td>{{ quiz.question_count }}</td>
+      <td><span class="status-pill {{ 'status-live' if quiz.is_published else 'status-draft' }}">{{ 'Published' if quiz.is_published else 'Draft' }}</span></td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.edit_quiz', quiz_id=quiz.quiz_id) }}">Manage</a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="text-muted mb-0">No quizzes yet. Create your first draft above.</p>{% endif %}
+</section>
+{% endblock %}

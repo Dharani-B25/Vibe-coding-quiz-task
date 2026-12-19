@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ attempt.quiz_title }}{% endblock %}
+{% block head %}<meta name="quiz-remaining" content="{{ remaining }}">{% endblock %}
+{% block content %}
+<section class="quiz-shell">
+  <div class="quiz-topline"><a href="{{ url_for('quiz.categories') }}" class="back-link">← Exit quiz</a>
+    <div class="timer-box" id="timer" aria-live="polite"><span>◷</span> <strong>--:--</strong></div>
+  </div>
+  <div class="quiz-title-row"><div><span class="eyebrow">FOCUS MODE</span><h1>{{ attempt.quiz_title }}</h1></div>
+    <div class="question-count"><strong id="current-number">1</strong><span> / {{ questions|length }}</span></div></div>
+  <div class="progress quiz-progress"><div id="progress-bar" class="progress-bar" role="progressbar" style="width: 0%"></div></div>
+  <form id="quiz-form" method="post" action="{{ url_for('quiz.submit_quiz', attempt_id=attempt.attempt_id) }}"
+        data-answer-url="{{ url_for('quiz.check_answer', attempt_id=attempt.attempt_id) }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    {% for question in questions %}
+    <section class="question-card" data-question="{{ loop.index0 }}" {% if not loop.first %}hidden{% endif %}>
+      <div class="question-kicker">QUESTION {{ '%02d'|format(loop.index) }}</div>
+      <h2>{{ question.question_text }}</h2>
+      <div class="answer-list">
+        {% for option in question.options %}
+        {% set saved = question.saved_answer %}
+        {% set selected = saved and saved.selected_option_id == option.option_id %}
+        {% set correct_option = saved and (saved.correct_option_id_snapshot == option.option_id or (not saved.correct_option_id_snapshot and saved.correct_option_snapshot == option.option_text)) %}
+        <label class="answer-option {% if selected and saved.is_correct %}is-correct{% elif selected %}is-wrong{% elif correct_option %}is-correct{% endif %}">
+          <input type="radio" name="question_{{ question.question_id }}" value="{{ option.option_id }}"
+                 {% if selected %}checked{% endif %} {% if saved %}disabled{% endif %}>
+          <span class="answer-letter">{{ 'ABCD'[loop.index0] }}</span><span>{{ option.option_text }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <div class="answer-feedback {% if question.saved_answer %}{{ 'feedback-correct' if question.saved_answer.is_correct else 'feedback-wrong' }}{% endif %}"
+           role="status" aria-live="polite" {% if not question.saved_answer %}hidden{% endif %}>
+        {% if question.saved_answer.is_correct %}<strong>Correct!</strong>
+        {% elif question.saved_answer %}<strong>Incorrect.</strong> Correct answer: <strong>{{ question.saved_answer.correct_option_snapshot }}</strong>{% endif %}
+      </div>
+    </section>
+    {% endfor %}
+    {% if not questions %}<div class="empty-state"><h3>This quiz doesn't have any questions.</h3><a href="{{ url_for('quiz.categories') }}">Return to quizzes</a></div>{% endif %}
+    <div class="quiz-controls">
+      <button type="button" id="prev-question" class="btn btn-outline-secondary">← Previous</button>
+      <div class="quiz-control-right"><span id="answered-count" class="text-muted">0 answered</span>
+        <button type="button" id="next-question" class="btn btn-primary">Next question →</button>
+        <button type="submit" id="submit-quiz" class="btn btn-success" {% if questions|length > 1 %}hidden{% endif %}>Submit quiz</button>
+      </div>
+    </div>
+  </form>
+  <div class="question-jump"><span class="eyebrow">JUMP TO</span><div class="question-dots">
+    {% for question in questions %}<button type="button" class="question-dot {% if loop.first %}current{% endif %}" data-jump="{{ loop.index0 }}" aria-label="Go to question {{ loop.index }}">{{ loop.index }}</button>{% endfor %}
+  </div></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/quiz.js', v=2) }}" defer></script>{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <section class="auth-promo">
+    <span class="eyebrow">YOUR NEXT BIG IDEA STARTS HERE</span>
+    <h1>Make learning<br>feel like a win.</h1>
+    <p>Practice what you know, discover what you don't, and watch yourself get better.</p>
+    <div class="promo-dots"><span></span><span></span><span></span></div>
+  </section>
+  <section class="auth-card">
+    <div class="eyebrow text-primary">WELCOME BACK</div><h2>Log in to Quizly</h2>
+    <p class="text-muted mb-4">Pick up right where you left off.</p>
+    <form method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label" for="email">Email address</label>
+      <input class="form-control mb-3" id="email" type="email" name="email" autocomplete="email" required>
+      <label class="form-label" for="password">Password</label>
+      <input class="form-control mb-4" id="password" type="password" name="password" autocomplete="current-password" required>
+      <button class="btn btn-primary w-100 btn-lg">Log in</button>
+    </form>
+    <p class="text-center mt-4 mb-0 text-muted">New to Quizly? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </section>
+</div>
+{% endblock %}

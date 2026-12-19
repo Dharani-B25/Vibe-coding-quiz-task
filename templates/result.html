@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Quiz result{% endblock %}
+{% block content %}
+<section class="result-wrap">
+  <div class="result-header">
+    <span class="eyebrow">QUIZ COMPLETE · {{ attempt.category_name }}</span>
+    <h1>{{ attempt.quiz_title }}</h1>
+    <p>{% if attempt.percentage >= 60 %}Great work — keep that momentum going!{% else %}Every attempt is progress. Take what you learned into the next one.{% endif %}</p>
+  </div>
+  <div class="result-summary">
+    <div class="score-circle" style="--score: {{ attempt.percentage }}%">
+      <div><strong>{{ attempt.percentage|round|int }}%</strong><span>YOUR SCORE</span></div>
+    </div>
+    <div class="result-score-text"><span class="eyebrow">YOUR RESULT</span><h2>{{ attempt.score }} <small>/ {{ attempt.total_questions }}</small></h2>
+      <span class="result-status {{ 'passed' if attempt.percentage >= 60 else 'needs-work' }}">{{ 'PASS · NICE WORK' if attempt.percentage >= 60 else 'KEEP PRACTICING' }}</span>
+      <p class="text-muted mt-3 mb-0">Completed in {{ (attempt.time_taken // 60) }}m {{ (attempt.time_taken % 60) }}s</p>
+    </div>
+    <div class="result-breakdown">
+      <div><span class="breakdown-dot correct-dot"></span><span>Correct</span><strong>{{ attempt.score }}</strong></div>
+      <div><span class="breakdown-dot incorrect-dot"></span><span>Incorrect</span><strong>{{ attempt.total_questions - attempt.score - attempt.unanswered }}</strong></div>
+      <div><span class="breakdown-dot unanswered-dot"></span><span>Unanswered</span><strong>{{ attempt.unanswered }}</strong></div>
+    </div>
+  </div>
+  <div class="result-actions">
+    <a class="btn btn-primary" href="{{ url_for('quiz.categories') }}">Explore more quizzes →</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('auth.history') }}">View my history</a>
+    <form method="post" action="{{ url_for('quiz.start_quiz', quiz_id=attempt.quiz_id) }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-secondary">Retake quiz ↻</button>
+    </form>
+  </div>
+  <section class="content-panel answer-review">
+    <div class="section-heading"><div><span class="eyebrow">LEARN FROM EVERY QUESTION</span><h2>Answer review</h2></div></div>
+    <div class="review-list">
+      {% for answer in answers %}
+      <article class="review-item {{ 'review-correct' if answer.is_correct else 'review-incorrect' }}">
+        <div class="review-mark">{{ '✓' if answer.is_correct else '×' }}</div>
+        <div><h3>{{ answer.question_text }}</h3>
+          {% if answer.selected_option %}<p>Your answer: <strong>{{ answer.selected_option }}</strong></p>{% else %}<p>You left this unanswered.</p>{% endif %}
+          {% if not answer.is_correct %}<p class="correct-answer">Correct answer: <strong>{{ answer.correct_option }}</strong></p>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+{% endblock %}

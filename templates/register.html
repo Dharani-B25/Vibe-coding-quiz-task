@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <section class="auth-promo">
+    <span class="eyebrow">A LITTLE PRACTICE GOES A LONG WAY</span>
+    <h1>Curiosity looks<br>good on you.</h1>
+    <p>Build a learning habit with quick quizzes in the topics you care about.</p>
+    <div class="promo-dots"><span></span><span></span><span></span></div>
+  </section>
+  <section class="auth-card">
+    <div class="eyebrow text-primary">GET STARTED</div><h2>Create your account</h2>
+    <p class="text-muted mb-4">It's free. Your progress is yours.</p>
+    <form method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label" for="username">Your name</label>
+      <input class="form-control mb-3" id="username" name="username" minlength="2" maxlength="80" autocomplete="name" required>
+      <label class="form-label" for="email">Email address</label>
+      <input class="form-control mb-3" id="email" type="email" name="email" maxlength="254" autocomplete="email" required>
+      <label class="form-label" for="password">Password <span class="text-muted fw-normal">(8+ characters)</span></label>
+      <input class="form-control mb-3" id="password" type="password" name="password" minlength="8" autocomplete="new-password" required>
+      <label class="form-label" for="confirm_password">Confirm password</label>
+      <input class="form-control mb-4" id="confirm_password" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required>
+      <button class="btn btn-primary w-100 btn-lg">Create account</button>
+    </form>
+    <p class="text-center mt-4 mb-0 text-muted">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </section>
+</div>
+{% endblock %}

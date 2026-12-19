@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Quiz history{% endblock %}
+{% block content %}
+<section class="page-hero compact-hero"><span class="eyebrow">YOUR LEARNING JOURNEY</span><h1>Quiz history</h1><p>Every attempt is a step forward. Look how far you've come.</p></section>
+<section class="content-panel history-panel">
+  {% if attempts %}
+  <div class="table-responsive"><table class="table activity-table align-middle mb-0">
+    <thead><tr><th>QUIZ</th><th>TOPIC</th><th>LEVEL</th><th>SCORE</th><th>TIME</th><th>DATE</th></tr></thead>
+    <tbody>{% for attempt in attempts %}<tr>
+      <td class="fw-semibold"><a href="{{ url_for('result.show_result', attempt_id=attempt.attempt_id) }}">{{ attempt.quiz_title }}</a></td>
+      <td>{{ attempt.category_name }}</td><td><span class="difficulty {{ attempt.difficulty|lower }}">{{ attempt.difficulty }}</span></td>
+      <td><span class="score-pill">{{ attempt.percentage|round|int }}%</span> <small class="text-muted">({{ attempt.score }}/{{ attempt.total_questions }})</small></td>
+      <td>{{ attempt.time_taken // 60 }}m {{ attempt.time_taken % 60 }}s</td>
+      <td class="text-muted">{{ attempt.attempted_at.strftime('%b %d, %Y') if attempt.attempted_at else '—' }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty-state"><div class="empty-icon">◷</div><h3>No quiz attempts yet</h3><p>Your completed quizzes will appear here.</p><a class="btn btn-primary" href="{{ url_for('quiz.categories') }}">Find a quiz</a></div>{% endif %}
+</section>
+{% endblock %}
